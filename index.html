@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<meta name="description" content="База данных автомобильных ОС Китая — 14 ОС, 16+ брендов, 25+ категорий функционала">
+<title>Автомобильные ОС Китая — База данных</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#242838;--accent:#6366f1;--accent2:#818cf8;--text:#e2e8f0;--text2:#94a3b8;--green:#22c55e;--yellow:#eab308;--red:#ef4444;--blue:#3b82f6;--orange:#f97316;--border:#2d3348;--star:#fbbf24;--sidebar-w:240px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+
+.header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(15,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px;height:56px;display:flex;align-items:center;gap:12px}
+.burger{display:none;background:none;border:none;color:var(--text);padding:8px;cursor:pointer;border-radius:8px;flex-shrink:0}
+.burger:active{background:var(--bg3)}
+.burger svg{display:block}
+.header-info h1{font-size:16px;font-weight:700;background:linear-gradient(135deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.header-info .subtitle{font-size:11px;color:var(--text2);white-space:nowrap}
+.search-box{margin-left:auto;position:relative;flex-shrink:0}
+.search-box input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-size:14px;width:240px;outline:none;transition:.2s}
+.search-box input:focus{border-color:var(--accent);width:280px}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
+.sidebar{position:fixed;top:56px;left:0;bottom:0;width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0;z-index:90;transition:transform .25s ease}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.nav-section{padding:0 12px;margin-bottom:14px}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text2);margin-bottom:6px;font-weight:700;padding:0 8px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);transition:.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:none;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item:active{background:rgba(99,102,241,.2)}
+.nav-item.active{background:rgba(99,102,241,.15);color:var(--accent2);font-weight:600}
+.nav-item .emoji{font-size:16px;flex-shrink:0}
+
+.main{margin-left:var(--sidebar-w);margin-top:56px;padding:20px 24px 80px;min-height:calc(100vh - 56px)}
+
+.section{display:none;animation:fadeIn .2s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.section-desc{color:var(--text2);margin-bottom:20px;font-size:13px}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;transition:.2s;cursor:pointer;-webkit-user-select:none}
+.card:active{border-color:var(--accent);transform:scale(.98)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-logo{width:44px;height:44px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--accent2);flex-shrink:0}
+.card-title{font-size:15px;font-weight:700}
+.card-subtitle{font-size:11px;color:var(--text2)}
+.card-stats{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.stat{background:var(--bg3);padding:3px 8px;border-radius:6px;font-size:11px;color:var(--text2)}
+.stat b{color:var(--text)}
+.card-features{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:2px 7px;border-radius:4px;font-size:10px;background:rgba(99,102,241,.12);color:var(--accent2)}
+
+.table-wrap{overflow-x:auto;margin-bottom:24px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead{position:sticky;top:0;z-index:5}
+th{background:var(--bg3);padding:10px 12px;text-align:left;font-weight:600;font-size:11px;white-space:nowrap;border-bottom:2px solid var(--border)}
+th:first-child{position:sticky;left:0;z-index:6;background:var(--bg3);min-width:140px}
+td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+td:first-child{position:sticky;left:0;background:var(--bg2);font-weight:600;z-index:2;min-width:140px}
+tr:hover td{background:rgba(99,102,241,.04)}
+tr:hover td:first-child{background:rgba(99,102,241,.08)}
+.cell-star{color:var(--star);font-weight:700}
+.cell-yes{color:var(--green)}
+.cell-partial{color:var(--orange)}
+.cell-no{color:var(--red)}
+.cell-planned{color:var(--blue)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:700px;max-height:80vh;overflow-y:auto;padding:24px;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px}
+.modal-close{float:right;background:var(--bg3);border:none;color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.modal h2{font-size:20px;margin-bottom:4px}
+.modal h3{font-size:15px;color:var(--accent2);margin:16px 0 8px}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);font-size:12px}
+.legend-item{display:flex;align-items:center;gap:4px;white-space:nowrap}
+
+.trend-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.trend-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.trend-card .num{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
+.trend-card h4{font-size:13px;margin-bottom:4px}
+.trend-card p{font-size:11px;color:var(--text2)}
+
+.top5{display:grid;gap:10px;margin-bottom:28px}
+.top5-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.top5-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.top5-rank.r1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#000}
+.top5-rank.r2{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#000}
+.top5-rank.r3{background:linear-gradient(135deg,#d97706,#b45309);color:#fff}
+.top5-rank.r4,.top5-rank.r5{background:var(--bg3);color:var(--text2)}
+.top5-name{font-weight:700;font-size:15px}
+.top5-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.top5-weak{font-size:10px;color:var(--red);margin-top:2px}
+
+.unique-table td:nth-child(2){color:var(--accent2);font-weight:600}
+
+.summary-table{width:100%;border-collapse:collapse;font-size:12px}
+.summary-table th,.summary-table td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.summary-table th{background:var(--bg3);font-size:11px}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+:root{--sidebar-w:0px}
+.burger{display:block}
+.sidebar{transform:translateX(-260px);width:260px}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay.show{display:block}
+.main{margin-left:0;padding:16px 12px 80px}
+.search-box input{width:120px;font-size:13px;padding:7px 10px 7px 30px}
+.search-box input:focus{width:160px}
+.header-info h1{font-size:14px}
+.header-info .subtitle{display:none}
+.cards-grid{grid-template-columns:1fr}
+.section-title{font-size:18px}
+.trend-cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.trend-card .num{font-size:24px}
+.modal{max-width:100%;border-radius:16px 16px 0 0}
+table{font-size:11px}
+th,td{padding:6px 8px}
+td:first-child,th:first-child{min-width:110px;max-width:130px;white-space:normal;word-break:break-word}
+.legend{gap:8px;font-size:11px;padding:8px 10px}
+.top5-item{padding:12px}
+}
+
+@media(min-width:769px){
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,.1)}
+.modal-overlay{align-items:center;padding:20px}
+.modal{border-radius:16px;max-height:85vh}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<button class="burger" onclick="toggleSidebar()" aria-label="Меню">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+</button>
+<div class="header-info">
+<h1>Автомобильные ОС Китая</h1>
+<div class="subtitle">14 ОС &bull; 16+ брендов &bull; 25+ категорий</div>
+</div>
+<div class="search-box">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+<input type="text" id="globalSearch" placeholder="Поиск..." oninput="handleSearch(this.value)">
+</div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<nav class="sidebar" id="sidebar">
+<div class="nav-section">
+<div class="nav-section-title">Обзор</div>
+<div class="nav-item active" onclick="go('overview')"><span class="emoji">📊</span>Главная</div>
+<div class="nav-item" onclick="go('brands')"><span class="emoji">🏭</span>Бренды и модели</div>
+<div class="nav-item" onclick="go('os-summary')"><span class="emoji">💻</span>Сводная таблица ОС</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Матрица функций</div>
+<div class="nav-item" onclick="go('nav-maps')"><span class="emoji">🗺️</span>Навигация и карты</div>
+<div class="nav-item" onclick="go('voice')"><span class="emoji">🎤</span>Голосовой помощник</div>
+<div class="nav-item" onclick="go('connectivity')"><span class="emoji">📡</span>Подключения</div>
+<div class="nav-item" onclick="go('displays')"><span class="emoji">📺</span>Дисплеи и экраны</div>
+<div class="nav-item" onclick="go('entertainment')"><span class="emoji">🎵</span>Развлечения</div>
+<div class="nav-item" onclick="go('smarthome')"><span class="emoji">🏠</span>Умный дом</div>
+<div class="nav-item" onclick="go('adas')"><span class="emoji">🚗</span>ADAS / Автопилот</div>
+<div class="nav-item" onclick="go('ai')"><span class="emoji">🤖</span>AI функции</div>
+<div class="nav-item" onclick="go('ota')"><span class="emoji">🔄</span>OTA обновления</div>
+<div class="nav-item" onclick="go('apps')"><span class="emoji">📱</span>Экосистема прил.</div>
+<div class="nav-item" onclick="go('digital-key')"><span class="emoji">🔑</span>Цифровой ключ</div>
+<div class="nav-item" onclick="go('remote')"><span class="emoji">📲</span>Удалённое управление</div>
+<div class="nav-item" onclick="go('profiles')"><span class="emoji">👤</span>Профили</div>
+</div>
+<div class="nav-section">
+<div class="nav-section-title">Аналитика</div>
+<div class="nav-item" onclick="go('unique')"><span class="emoji">💎</span>Уникальные функции</div>
+<div class="nav-item" onclick="go('partners')"><span class="emoji">🤝</span>Тех. партнёры</div>
+<div class="nav-item" onclick="go('trends')"><span class="emoji">📈</span>Тренды и рейтинги</div>
+</div>
+</nav>
+
+<div class="main" id="mainContent">
+
+<div class="section active" id="sec-overview">
+<h2 class="section-title">Обзор рынка</h2>
+<p class="section-desc">Полная база данных китайских автомобильных ОС и их функциональности (2025-2026)</p>
+<div class="trend-cards" style="margin-bottom:28px">
+<div class="trend-card"><div class="num">14</div><h4>Операционных систем</h4><p>DiLink, HarmonyOS, HyperOS, Banyan, XOS, Li OS, Flyme Auto, Coffee OS, ADiGO, Banma, Lion, InnoCare, Voyah, WindLink</p></div>
+<div class="trend-card"><div class="num">16+</div><h4>Автогрупп</h4><p>BYD, Geely, Chery, Changan, NIO, XPeng, Li Auto, Xiaomi, GAC, GWM, Dongfeng, SAIC и другие</p></div>
+<div class="trend-card"><div class="num">25+</div><h4>Категорий сравнения</h4><p>Навигация, AI, дисплеи, ADAS, умный дом, ключи, OTA, развлечения и более</p></div>
+<div class="trend-card"><div class="num">10/14</div><h4>Используют DeepSeek</h4><p>10 из 14 ОС интегрировали большую языковую модель DeepSeek</p></div>
+</div>
+<h3 style="font-size:17px;margin-bottom:14px">Топ-5 ОС по функциональности</h3>
+<div class="top5">
+<div class="top5-item"><div class="top5-rank r1">1</div><div><div class="top5-name">HarmonyOS (Huawei)</div><div class="top5-desc">Экосистема Super Device, 75" AR-HUD, AI MoLA, ADS 4.0, 300K+ приложений</div><div class="top5-weak">Минус: нет CarPlay, привязка к Huawei</div></div></div>
+<div class="top5-item"><div class="top5-rank r2">2</div><div><div class="top5-name">Xiaomi HyperOS</div><div class="top5-desc">1000+ IoT-устройств, экосистема телефон-авто-дом, конкурентная цена</div><div class="top5-weak">Минус: молодой бренд, мало моделей</div></div></div>
+<div class="top5-item"><div class="top5-rank r3">3</div><div><div class="top5-name">NIO Banyan</div><div class="top5-desc">NOMI робот-аватар, навигация к станциям замены батарей, AI KTV</div><div class="top5-weak">Минус: высокая цена, ограниченный рынок</div></div></div>
+<div class="top5-item"><div class="top5-rank r4">4</div><div><div class="top5-name">BYD DiLink</div><div class="top5-desc">4.6M авто, ежемесячные OTA, ADAS для всех, вращающийся экран</div><div class="top5-weak">Минус: средний уровень AI vs конкуренты</div></div></div>
+<div class="top5-item"><div class="top5-rank r5">5</div><div><div class="top5-name">XPeng XOS</div><div class="top5-desc">Первый проактивный кокпит, VLA 2.0, мультиязычность, on-device VLM</div><div class="top5-weak">Минус: узкий модельный ряд</div></div></div>
+</div>
+</div>
+
+<div class="section" id="sec-brands"></div>
+<div class="section" id="sec-os-summary"></div>
+<div class="section" id="sec-nav-maps"></div>
+<div class="section" id="sec-voice"></div>
+<div class="section" id="sec-connectivity"></div>
+<div class="section" id="sec-displays"></div>
+<div class="section" id="sec-entertainment"></div>
+<div class="section" id="sec-smarthome"></div>
+<div class="section" id="sec-adas"></div>
+<div class="section" id="sec-ai"></div>
+<div class="section" id="sec-ota"></div>
+<div class="section" id="sec-apps"></div>
+<div class="section" id="sec-digital-key"></div>
+<div class="section" id="sec-remote"></div>
+<div class="section" id="sec-profiles"></div>
+<div class="section" id="sec-unique"></div>
+<div class="section" id="sec-partners"></div>
+<div class="section" id="sec-trends"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+<div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const O=[ 'BYD DiLink','HarmonyOS','Xiaomi HyperOS','NIO Banyan','XPeng XOS','Li Auto','Geely Flyme','GWM Coffee','GAC ADiGO','SAIC Banma','Chery Lion','Changan','Voyah','WindLink'];
+const brands=[
+{name:'BYD',os:'DiLink',chip:'Qualcomm D100 6nm / 8295',sales:'4.6M (2025)',logo:'BYD',models:['Han EV/DM','Tang EV/DM','Song Plus/L/Pro','Qin Plus/L','Yuan Plus (Atto 3)','Seal EV/DM','Dolphin','Seagull','Denza D9/N7/N8/Z9','Yangwang U8/U9','Fang Cheng Bao 5/8'],features:['Вращающийся экран','God\'s Eye ADAS','Ежемесячные OTA','Doubao LLM','5G','Midea умный дом']},
+{name:'Geely Group',os:'GKUI / Flyme Auto',chip:'Snapdragon 8295',sales:'3.0M (2025)',logo:'GLY',models:['Geely Emgrand/Coolray/Atlas/Monjaro','Galaxy E5/E8/L6/L7','Zeekr 001/007/009/X/Mix','Lynk & Co 01-09','Geometry G6/M6','Radar RD6'],features:['Eva AI агент','Meizu Smart Ring','Flyme Link','39" AR-HUD','Телефон-геймпад','Tmall Genie']},
+{name:'Chery',os:'Lion OS',chip:'SD 8155 / 8295P',sales:'2.6M (2025)',logo:'CRY',models:['Tiggo 4/7/8/9 Pro','Arrizo 5/8','Omoda 5/7/9','Jaecoo J7/J8','Exeed TXL/VX/Sterra','iCar 03/V23'],features:['Lion AI 2.0+DeepSeek','Tuya Smart Home','Персонажи-ассистенты','Sony аудио','Falcon ADAS']},
+{name:'Changan',os:'InnoCare / TianYu',chip:'SD 8155 / 8295P',sales:'2.1M (2025)',logo:'CA',models:['UNI-T/V/K/Z','CS35/55/75 Plus','Deepal S05/S07/S09/L07','Avatr 07/11/12','Qiyuan A05/A07/Q05/E07'],features:['55" AR-HUD','Face ID 3.0','TianShu+DeepSeek','Huawei ADS SE','300+ сценариев','Поворотный экран']},
+{name:'NIO',os:'Banyan OS',chip:'SD 8295 + Shenji NX9031',sales:'230K (2025)',logo:'NIO',models:['ET5/ET5T/ET7','ES6/ES7/ES8','EC6/EC7','ONVO L60','Firefly'],features:['NOMI робот-аватар','Навигация к Battery Swap','NWM 2.0','AI KTV 2.0','NIO Air AR Glasses','iPhone UWB ключ']},
+{name:'XPeng',os:'Xmart OS / XOS',chip:'Snapdragon 8295P',sales:'190K (2025)',logo:'XP',models:['P7/P7+','G3/G6/G9','X9','Mona M03/M05'],features:['VLA 2.0','1-й проактивный кокпит','21.4" потолочный экран','6-зонный голос','XNGP City','Pet Mode']},
+{name:'Li Auto',os:'Li OS / Halo OS',chip:'Snapdragon 8295P',sales:'500K (2025)',logo:'LI',models:['L6/L7/L8/L9','MEGA','i8'],features:['Halo OS open-source','Mind GPT 3o','Тройной 15.7" OLED','21.4" потолок','PS5/Switch','4D вибро-кресла','Семейные аккаунты']},
+{name:'Xiaomi',os:'HyperOS (Car)',chip:'Snapdragon 8295',sales:'140K (2025)',logo:'MI',models:['SU7/SU7 Pro/Max/Ultra','YU7'],features:['1000+ Xiaomi IoT','5 экранов','56" HUD','Apple экосистема','HyperTask','Dolby Atmos','Зеркалирование 60fps']},
+{name:'Huawei',os:'HarmonyOS Cockpit',chip:'Kirin 9610A',sales:'Поставщик ОС',logo:'HW',models:['AITO M5/M7/M9','Avatr 07/11/12','Luxeed S7/R7','Stelato S9','Voyah Free+'],features:['Super Device 12+','75" 2K AR-HUD','MoLA AI','ADS 4.0','32" лазер-кинотеатр','130+ удал. функций']},
+{name:'GAC Group',os:'ADiGO',chip:'SD 8155 / Orin X',sales:'2.0M (2025)',logo:'GAC',models:['Aion S/Y/V/LX/Hyper GT/SSR','Trumpchi M8/GS4/GS8/E8','Hyptec HT/SSR'],features:['DeepSeek-R1','iQIYI VR 5K','SenseTime лицо/жесты','23 дин. Dolby','ADiGO GSD','Psi OS']},
+{name:'GWM',os:'Coffee OS',chip:'SD 8295 / 8155',sales:'1.5M (2025)',logo:'GWM',models:['Haval Jolion/H6/H9','Tank 300/400/500/700/800','ORA Good Cat/Lightning Cat','Wey Lanshan'],features:['Coffee Air Touch IR','250мс пробуждение','Coffee Pilot Ultra','DeepSeek','Внедорожный UI','29" AR-HUD','Детский режим']},
+{name:'Dongfeng',os:'Voyah OS / WindLink',chip:'SD 8295P / 8155',sales:'1.3M (2025)',logo:'DF',models:['Voyah Free/Dream/Zhuiguang/Courage/Taishan','Aeolus Huge/Yixuan','epi 007/008','Mengshi 917'],features:['Apple Wallet ключ','Huawei ADS 4.0 (Voyah)','300мс голос','Мониторинг питомцев','22 дин. Dynaudio','5 экранов']},
+{name:'SAIC Motor',os:'Banma OS (AliOS)',chip:'Varies (MT8666-SD8295)',sales:'4.0M (2025)',logo:'SAIC',models:['MG4/MG5/MG ZS/Cyberster','Roewe RX5/D7','IM L6/L7/LS6/LS7','Rising R7/F7','Maxus MIFA 9','Wuling Mini EV/Bingo/Starlight'],features:['Alipay оплата в авто','Mini Programs','Unity 3D движок','Tmall Genie 200M+ IoT','IM AIOS AI Agents','ASIL-D']},
+{name:'Leapmotor',os:'LeapOS',chip:'Snapdragon 8295',sales:'290K (2025)',logo:'LP',models:['T03','C10/C11/C16','B10'],features:['Qualcomm 8295','OTA','ADAS','Голос']},
+{name:'Neta (Hozon)',os:'Neta OS',chip:'Varies',sales:'120K (2025)',logo:'NT',models:['Neta V/U/S/X/GT/L'],features:['Android-based','Голос','OTA','ADAS']},
+];
+
+const osSummary=[
+['DiLink','BYD','Android','BYD, Denza, Yangwang, FCB'],
+['HarmonyOS (Car)','Huawei','HarmonyOS NEXT','AITO, Avatr, Luxeed, Stelato, Arcfox'],
+['HyperOS (Car)','Xiaomi','Android','Xiaomi SU7, YU7'],
+['Banyan OS','NIO','Собств. (SkyOS)','NIO, ONVO, Firefly'],
+['Xmart OS / XOS','XPeng','Собственная','XPeng, Mona'],
+['Halo OS','Li Auto','Собств. (open-source)','Li Auto'],
+['GKUI','Geely + Alibaba','AliOS / Android','Geely, Lynk & Co, Geometry'],
+['Flyme Auto','Meizu (Geely)','Android','Zeekr, Galaxy, JiYue'],
+['Banma OS','Alibaba + SAIC','AliOS','MG, Roewe, IM, Rising, Maxus'],
+['ADiGO','GAC','Android + Baidu','Aion, Trumpchi, Hyptec'],
+['Coffee OS','GWM','Android','Haval, Tank, ORA, Wey'],
+['Lion OS','Chery','Android','Chery, Omoda, Jaecoo, Exeed'],
+['InnoCare / TianYu','Changan','Android','Changan UNI, CS, Deepal, Qiyuan'],
+['Voyah OS','Dongfeng','HarmonyOS','Voyah'],
+['WindLink','Dongfeng','Android','Aeolus, epi'],
+['Hongqi OS','FAW','Android','Hongqi'],
+['LeapOS','Leapmotor','Android','Leapmotor'],
+['Neta OS','Hozon','Android','Neta'],
+['Ling OS','Wuling/SGMW','Android','Wuling, Baojun'],
+];
+
+const M={
+'nav-maps':{title:'Навигация и карты',icon:'🗺️',desc:'Сравнение навигационных возможностей 14 ОС',h:['Функция',...O],r:[
+['3D-карты','✅','⭐ Petal Maps 3D','✅','✅','✅ 3D Lane SR','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['AR-навигация (HUD)','⭐ 50" Denza','⭐ 75" 2K M9','✅ AR-HUD','✅','✅','✅ 13.35"','✅ 39.3" Zeekr','✅ 29"','✅','🔶','🔶 Exeed','⭐ 55" Deepal','✅ 29" Free+','🔶'],
+['Офлайн карты','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Трафик реал-тайм','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Провайдер карт','AutoNavi','Petal Maps','Amap HQ','Собств.','Собств.','Собств.','Amap','Amap','Amap/Baidu','Amap','Amap','Amap','Petal Maps','Amap'],
+['Отсчёт светофора','✅','✅','✅','✅','✅','✅','✅','🔶','🔶','🔶','🔶','🔶','✅','🔶'],
+]},
+'voice':{title:'Голосовой помощник',icon:'🎤',desc:'AI-ассистенты, LLM-модели, возможности взаимодействия',h:['Функция',...O],r:[
+['Имя помощника','Xiao Di','Xiaoyi/Celia','Xiao AI','NOMI','Xiao P Butler','Li Xiang Tongxue','Aicy / Eva','Coffee Agent','ADiGO SENSE','Tmall Genie','Chery Genie','TianShu','Xiaoyi','WindLink AI'],
+['LLM-модель','⭐ Doubao','⭐ Pangu+DeepSeek','Xiao AI','NOMI GPT','VLM on-device','⭐ Mind GPT','Eva (e2e)','Coffee+DeepSeek','DeepSeek-R1','Tongyi Qianwen','Lion AI+DS','TianShu+DS','DeepSeek','DeepSeek'],
+['Непрерывный диалог','✅ 60с','✅','✅','✅','✅ 10к/25с','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Мульти-зона','✅ Кабина','⭐ 4 зоны','✅','✅','✅ Вод/Пасс','⭐ 6 зон','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Офлайн голос','✅','✅','✅','✅','✅ Гибрид','✅','✅ Aicy','🔶','✅','✅','✅','✅','✅','✅'],
+['Эмоц. AI','✅ Doubao','✅ Pangu','🔶','⭐ NOMI аватар','✅ 14 тонов','✅','⭐ Eva эмоции','✅ Распозн.','🔶','🔶','🔶','🔶','🔶','🔶'],
+['Скорость ответа','<1с','<500мс','<1с','<1с','<1с','<1с','<1с','<1с','<0.6с','<1с','~0.8с','~0.8с','<1с','⭐ 300мс'],
+['Проактивные сервисы','🔶','✅','✅','✅ NOMI','⭐ 1-й проакт.','✅ Agent','⭐ Eva 20+','✅','✅','🔶','✅','✅','✅','🔶'],
+['Физический аватар','❌','❌','❌','⭐ NOMI робот','❌','❌','❌','❌','❌','❌','❌','❌','❌','❌'],
+]},
+'connectivity':{title:'Подключения и связь',icon:'📡',desc:'5G, WiFi, Bluetooth, CarPlay, HiCar, зеркалирование',h:['Функция',...O],r:[
+['5G','✅','✅','✅','✅','🔶 4G осн.','✅','🔶','🔶','✅ Aion V','✅ IM','✅ Новые','✅','✅','🔶'],
+['WiFi 6','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Apple CarPlay','✅ Wireless','❌ (HiCar)','❌','❌','❌','🔶','🔶','✅ W+W','✅','🔶','✅ Wireless','✅ Deepal','✅ Wireless','✅ Wireless'],
+['Android Auto','✅ Wireless','❌','❌','❌','❌','🔶','🔶','✅','✅','🔶','✅ Wireless','🔶','✅','✅'],
+['Huawei HiCar','✅','⭐ Нативно','❌','❌','❌','❌','🔶','✅ HiCar 4.0','✅','❌','🔶','✅','⭐ Нативно','✅'],
+['Зеркалирование','✅','⭐ Super Desktop','⭐ Xiaomi 60fps','✅ NIO Phone','✅','✅','⭐ Flyme Link','✅ Coffee Link','✅','✅','✅','✅','✅ Super Desktop','✅'],
+]},
+'displays':{title:'Дисплеи и экраны',icon:'📺',desc:'Размеры экранов, разрешение, AR-HUD, чипсеты, мульти-экраны',h:['Функция',...O],r:[
+['Макс. центр. экран','17.3" Denza','16.1" 3K','16.1" 3K','15.6" 3K','17.3" X9','15.7" 3K OLED','16" 3.5K','15.6" Wey','14.6" 2.5K','26.3" IM','14.8" Jaecoo','15.6" 2.5K','15.6" 2K','15.6"'],
+['Поворотный экран','⭐ Да (1-й в мире)','❌','❌','❌','❌','❌','✅ 30°','❌','❌','❌','❌','✅ ±15°','❌','❌'],
+['Потолочный экран','17.1" Denza','32" лазер M9','❌','⭐ 21.4" Dolby','21.4" 3K X9','21.4" L9','17" Zeekr 009','17.3" Wey','❌','❌','❌','17.3" Qiyuan','17.3" Dream','❌'],
+['Макс. кол-во экранов','⭐ 10 Denza Z9','⭐ 10 AITO M9','5','5+','4 X9','5 L9','5 Zeekr 7X','4','3','3+','3','⭐ 5 Qiyuan','⭐ 5 Free+','3'],
+['AR-HUD размер','50" Denza','⭐ 75" 2K','56" опция','✅','✅','13.35"','39.3"','29"','✅','🔶','🔶','⭐ 55" Deepal','29"','🔶'],
+['Пассажирский экран','13.2" Denza','16" 3K M9','❌','🔶','15" G9','⭐ 15.7" OLED','❌','🔶','🔶','✅ IM','🔶','12.8" Qiyuan','✅','❌'],
+['Чипсет','Qualcomm D100','⭐ Kirin 9610A','SD 8295','SD 8295','SD 8295P','SD 8295P','SD 8295','SD 8155+','SD 8155/Orin','Varies','SD 8155/8295P','SD 8155/8295P','SD 8295P','SD 8155'],
+]},
+'entertainment':{title:'Развлечения',icon:'🎵',desc:'Аудиосистемы, караоке, игры, VR, задний кинотеатр',h:['Функция',...O],r:[
+['Макс. динамиков','23 Denza','⭐ 25 M9','25','⭐ 27 ES8','23 X9','21','⭐ 29 Zeekr','24 Wey','23 Hyper GT','22 IM','14 Jaecoo','20 Deepal','22 Dynaudio','20 WANOS'],
+['Dolby Atmos','🔶','✅','✅','⭐ Atmos+Vision','🔶','✅ Atmos+Vision','🔶','🔶','✅','🔶','❌','✅','✅','❌'],
+['Караоке','✅ Stingray 100K+','✅','✅','⭐ AI KTV 2.0','✅ KaraFun','✅ 4 чел.','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Облачный гейминг','✅','✅','✅','⭐ 0-25мс','✅','✅ PS5+Switch','⭐ Тел-геймпад','✅','✅ VR','✅ Unity','✅','✅','✅','✅'],
+['VR/AR контент','🔶','✅','🔶','✅ AR Glasses','❌','❌','❌','❌','⭐ iQIYI 5K VR','❌','❌','❌','❌','❌'],
+['Кинотеатр сзади','✅ Denza N9','⭐ 32" лазер','❌','✅ 21.4"','21.4" 3K X9','✅ 21.4"','17" Zeekr 009','✅ 17.3"','❌','❌','❌','✅ 17.3"','✅ 17.3"','❌'],
+]},
+'smarthome':{title:'Умный дом',icon:'🏠',desc:'Связь авто-дом, IoT-экосистемы, голосовое управление домом',h:['Функция',...O],r:[
+['Экосистема','Midea+HiLink','⭐ HarmonyOS','⭐ Xiaomi 1000+','Midea/COLMO','🔶 vivo','🔶','Meizu+Tmall','Huawei HiLink','Tencent IoT','Tmall Genie','Tuya Smart','Huawei HiCar','HSpace-Link','Huawei HiCar'],
+['Голос. упр. домом','✅','✅','⭐ XiaoAI→Дом','🔶','🔶','🔶','✅ Tmall','🔶','✅','✅ Tmall','✅ Tuya','🔶','✅','🔶'],
+['Двусторонний','✅ Дом↔Авто','⭐ Super Device','⭐ Тел→Авто→Дом','🔶','🔶','🔶','✅ Flyme Link','🔶','✅','✅','✅','🔶','✅','🔶'],
+]},
+'adas':{title:'ADAS / Автопилот',icon:'🚗',desc:'Системы автопилота, сенсоры, NOA, визуализация в кокпите',h:['Функция',...O],r:[
+['Система ADAS','God\'s Eye','⭐ Huawei ADS 4.0','Xiaomi Pilot Max','NIO NWM 2.0','⭐ XNGP/VLA 2.0','Li AD Max','Zeekr AD','Coffee Pilot Ultra','ADiGO GSD','IM Pilot','Falcon','TianShu/ADS SE','⭐ Huawei ADS 4.0','L2'],
+['LiDAR','✅ B/A','⭐ 3-4 LiDAR','✅ 1 AT128','✅ 1','✅ 2','✅ 1','✅','✅ 1 Wey','✅ 3 Hyper GT','✅ IM','🔶','🔶','✅ 192-line','❌'],
+['Городской NOA','✅ B/A','⭐ Mapless NCA','✅ 26+ городов','✅','⭐ City NGP','✅','✅','✅','✅','✅','🔶','🔶','✅','❌'],
+['Трассовый NOA','✅ Все','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','🔶'],
+['Автопарковка','⭐ AVP L4 99%','⭐ P2P 160 сц.','✅ Valet 23km/h','✅','✅ VPA-L','✅','✅','✅','✅','✅','✅','✅ APA 6.0','✅ P2P 2.0','🔶'],
+['End-to-End AI','✅ DiPilot','⭐ ADS 3.0+','✅','✅ NWM 2.0','⭐ VLA 2.0','✅','🔶','🔶','🔶','🔶','🔶','🔶','✅ ADS 4.0','❌'],
+]},
+'ai':{title:'AI функции',icon:'🤖',desc:'LLM-модели, мультимодальный AI, распознавание лица/жестов',h:['Функция',...O],r:[
+['On-device LLM','⭐ Doubao','⭐ MoLA','Xiao AI','NOMI GPT','⭐ VLM','Mind GPT','Eva Agent','Coffee+DS','DeepSeek-R1','Tongyi Qianwen','Lion AI+DS','TianShu+DS','DeepSeek','DeepSeek'],
+['Мультимод. AI','✅','⭐ 5 каналов','✅','✅','⭐ VLM кам+гол.','✅','✅','✅','✅','🔶','✅','✅','✅','🔶'],
+['Распозн. лица','✅ ONE ID','✅','✅','🔶','✅','✅ Семья','🔶','✅ DMS','✅ SenseTime','🔶','✅ Exeed','✅ Face ID 3.0','✅','🔶'],
+['Распозн. жестов','🔶','✅','🔶','🔶','🔶','🔶','🔶','⭐ Air Touch','✅ SenseTime','🔶','🔶','✅ Deepal','🔶','🔶'],
+['Обнаруж. усталости','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅ DMS+OMS','✅'],
+]},
+'ota':{title:'OTA обновления',icon:'🔄',desc:'Частота обновлений, охват (кокпит, ADAS, шасси)',h:['Функция',...O],r:[
+['Частота','⭐ Ежемес.','Ежекварт.','Ежекварт.','3+/год','Регулярно','⭐ 17 OTA/год','Регулярно','Регулярно','По готовн.','Регулярно','Регулярно','Регулярно','Регулярно','Регулярно'],
+['Кокпит OTA','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['ADAS OTA','✅','✅','✅','✅','✅','✅','✅','✅','✅','🔶','✅','✅','✅','🔶'],
+['Шасси/Привод','🔶','🔶','✅','✅ AI Chassis','🔶','✅ Подвеска','🔶','🔶','✅ Psi OS','🔶','🔶','🔶','🔶','🔶'],
+['Бесплатно навсегда','⭐ Да','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+]},
+'apps':{title:'Экосистема приложений',icon:'📱',desc:'Платформы, магазины приложений, APK, мини-программы',h:['Функция',...O],r:[
+['Платформа','Android 14','⭐ HarmonyOS','Android','Собств.','Собств.','Собств.','Android/Flyme','Android','Android','⭐ AliOS','Android','Android','HarmonyOS','Android'],
+['Магазин прил.','✅','⭐ AppGallery 300K+','✅','✅ NIO Store','✅','✅','✅','✅','✅','✅ Mini Prog','✅','✅','✅ AppGallery','✅'],
+['Сторонний APK','✅ Огранич.','❌ Только HarmonyOS','✅','❌','❌','❌','✅','✅','✅','🔶','✅','✅','❌','✅'],
+['Mini Programs','🔶','✅','🔶','🔶','🔶','🔶','🔶','🔶','✅ Tencent','⭐ Alibaba','🔶','🔶','✅','🔶'],
+['Оплата в авто','🔶','✅','🔶','🔶','🔶','🔶','🔶','🔶','🔶','⭐ Alipay','🔶','🔶','🔶','🔶'],
+]},
+'digital-key':{title:'Цифровой ключ',icon:'🔑',desc:'UWB, NFC, Bluetooth, смарт-часы, Face ID, шеринг ключей',h:['Функция',...O],r:[
+['UWB ключ','✅','⭐ 30м→8м→2м','✅','⭐ iPhone UWB','🔶','🔶','⭐ UWB+автопарк','🔶','🔶','🔶','🔶','🔶','🔶','❌'],
+['NFC ключ','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','🔶','✅ Huawei','✅','🔶'],
+['Bluetooth ключ','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Смарт-часы ключ','✅ Samsung','✅ Huawei','✅ Mi Band','🔶','🔶','🔶','⭐ Meizu Ring','✅ GWM Watch','🔶','🔶','🔶','✅ Huawei','🔶','🔶'],
+['Face разблокировка','✅','✅','✅','🔶','✅','✅','🔶','✅','✅','🔶','✅ Exeed','✅ Face ID 3.0','✅','🔶'],
+['Apple Wallet','🔶','❌','❌','❌','❌','❌','✅ CC3.0','❌','❌','❌','❌','❌','⭐ Да','❌'],
+['Шеринг ключа','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','🔶','✅','✅','🔶'],
+]},
+'remote':{title:'Удалённое управление',icon:'📲',desc:'Мобильное приложение: замок, климат, зарядка, видеонаблюдение',h:['Функция',...O],r:[
+['Удал. замок','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Удал. климат','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Управл. зарядкой','✅','✅','✅','⭐ +Battery Swap','✅','✅','✅','✅','✅','✅','✅','✅','✅','✅'],
+['Видеонаблюдение','🔶','✅','✅','✅','✅','✅','🔶','🔶','🔶','🔶','🔶','✅ Deepal','🔶','🔶'],
+['Кол-во функций','20+','⭐ 130+','30+','50+','30+','30+','30+','20+','20+','20+','15+','20+','30+','15+'],
+]},
+'profiles':{title:'Профили пользователей',icon:'👤',desc:'Мульти-пользователь, Face ID автопереключение, персонализация',h:['Функция',...O],r:[
+['Мульти-пользователь','✅ ONE ID','✅','✅','✅','✅','⭐ Семейный акк.','✅ One ID','✅','✅','✅','✅','✅','✅','🔶'],
+['Авто-переключение','✅ Face ID','✅ Face ID','✅ Face ID','✅','✅ Face ID','✅ Face ID','🔶','✅ Face ID','✅ Face ID','🔶','✅ Exeed','✅ Face ID 3.0','✅','🔶'],
+['Персонализация','Кресло, зеркала, климат','⭐ Полная','Полная + IoT','NOMI','Полная','⭐ Полная Семья','Полная','Полная','Полная','Стандарт','Стандарт','Полная','Полная','Стандарт'],
+]},
+};
+
+const uniqueF=[
+['BYD DiLink','Поворотный экран','Первый серийный поворотный PAD в мире'],
+['BYD DiLink','God\'s Eye на ВСЕХ моделях','ADAS стандартно даже на авто от $9,500'],
+['BYD DiLink','Ежемесячный OTA','Самый частый цикл обновлений в индустрии'],
+['HarmonyOS','Super Device 12+ устройств','Единственная распределённая ОС для авто'],
+['HarmonyOS','75" AR-HUD 2K','Самый большой серийный AR-HUD'],
+['HarmonyOS','32" лазерный проектор','Кинотеатр заднего ряда (AITO M9)'],
+['Xiaomi HyperOS','1000+ IoT-устройств','Крупнейшая экосистема телефон-авто-дом'],
+['Xiaomi HyperOS','HyperTask автоматизация','Кросс-девайс автоматизация с шаринг-кодами'],
+['NIO Banyan','NOMI робот-аватар','Единственный помощник с физическим телом'],
+['NIO Banyan','Навигация к Battery Swap','Автономная навигация к станциям замены'],
+['NIO Banyan','AI KTV без микрофона','Караоке через AI-обработку голоса'],
+['XPeng XOS','1-й проактивный кокпит','AI сам предлагает действия'],
+['XPeng XOS','VLA 2.0 Vision-Language','On-device мультимодальная модель'],
+['Li Auto','Halo OS open-source','1-я open-source автомобильная ОС в мире'],
+['Li Auto','Тройной 15.7" 3K OLED','Лучший мультиэкран для семейного SUV'],
+['Li Auto','Mind GPT Agent','AI-агент с памятью и автономным решением'],
+['Geely Flyme','Meizu Smart Ring','Кольцо для разблокировки авто'],
+['Geely Flyme','Eva гипер-реалист. AI','1-й серийный эмоц. антропоморфный агент'],
+['Geely Flyme','Телефон-геймпад','Смартфон как контроллер для игр в авто'],
+['GWM Coffee','Coffee Air Touch','1-е IR-жестовое управление в пространстве'],
+['GWM Coffee','250мс пробуждение голоса','Самая быстрая активация в индустрии'],
+['GAC ADiGO','VR Metaverse iQIYI 5K','Полное VR-погружение в кокпите'],
+['SAIC Banma','Alipay оплата в авто','Прямая оплата из инфотейнмент'],
+['SAIC Banma','Unity 3D движок','1-я ОС с игровым 3D-движком'],
+['Chery Lion','Tuya Smart Home','Кросс-экосистемная связь с умным домом'],
+['Changan','55" AR-HUD (Deepal)','Один из крупнейших серийных AR-HUD'],
+['Voyah','Apple Wallet Car Key','Редкость среди китайских брендов'],
+['WindLink','300мс ответ голоса','Самый быстрый голосовой ответ в индустрии'],
+['WindLink','8 команд за 10 сек','Рекорд скорости обработки команд'],
+];
+
+const techP=[
+['BYD DiLink','Qualcomm D100','ByteDance Doubao','AutoNavi','—','God\'s Eye','Midea, Stingray'],
+['HarmonyOS','Kirin 9610A','Pangu+DeepSeek','Petal Maps','Huawei Sound','Huawei ADS 4.0','Все Huawei устр.'],
+['Xiaomi HyperOS','SD 8295','Xiao AI','Amap HQ','Dolby Atmos','NVIDIA Orin X+Hesai','1000+ Xiaomi IoT'],
+['NIO Banyan','SD 8295','NOMI GPT','Собств.','Tianqin+Dolby','NIO NWM 2.0','NIO Phone, AR Glasses'],
+['XPeng XOS','SD 8295P','Cerence+VLM','Собств.','—','XNGP VLA 2.0','vivo Smart Device'],
+['Li Auto','SD 8295P','Mind GPT','Собств.','Dolby','NVIDIA Orin X','Livis AI Glasses'],
+['Geely Flyme','SD 8295','Eva Agent','Amap','—','Mobileye/G-ASD','Meizu ring/phone'],
+['GWM Coffee','SD 8155+','Coffee+DeepSeek','Amap','Harman Kardon','NVIDIA Orin+Hesai','Huawei HiCar 4.0'],
+['GAC ADiGO','SD 8155/Orin','DeepSeek-R1','Amap/Baidu','Dolby','RoboSense LiDAR','SenseTime, Tencent'],
+['SAIC Banma','Varies','Tongyi Qianwen','Amap','—','IM/MG Pilot','Alibaba экосист.'],
+['Chery Lion','SD 8155/8295P','Lion AI+DS','Amap','Sony','Falcon','Tuya, Redstone'],
+['Changan','SD 8155/8295P','TianShu+DS','Amap','—','TianShu/ADS SE','Huawei HiCar'],
+['Voyah','SD 8295P','DeepSeek','Petal Maps','Dynaudio','Huawei ADS 4.0','HSpace-Link'],
+['WindLink','SD 8155','DeepSeek','Amap','WANOS','Собств. L2','Huawei HiCar'],
+];
+
+const trends=[
+{num:'10/14',title:'Внедрение DeepSeek',desc:'10 из 14 ОС интегрировали DeepSeek LLM в 2025 году'},
+{num:'75"',title:'Рост AR-HUD',desc:'От 29" до 75" — все топ-бренды внедрили AR head-up дисплеи'},
+{num:'1-я',title:'Open-Source авто ОС',desc:'Li Auto Halo OS — первая в мире open-source автомобильная ОС'},
+{num:'32"',title:'Кинотеатр в авто',desc:'Потолочные экраны 17-32", Dolby Atmos, VR — кино приходит в авто'},
+{num:'1000+',title:'IoT интеграция',desc:'Xiaomi лидирует с 1000+ устройствами умного дома из авто'},
+{num:'300мс',title:'Скорость голоса',desc:'WindLink достиг самого быстрого голосового ответа в индустрии'},
+{num:'L4',title:'Автономная парковка',desc:'BYD God\'s Eye AVP достиг L4 с 99% успехом'},
+{num:'5',title:'Каналов восприятия',desc:'HarmonyOS MoLA: голос, касание, лицо, жесты, эмоции'},
+];
+
+function cc(v){if(v.includes('⭐'))return'cell-star';if(v.startsWith('✅'))return'cell-yes';if(v.startsWith('🔶'))return'cell-partial';if(v.startsWith('❌'))return'cell-no';if(v.startsWith('🔜'))return'cell-planned';return'';}
+
+function renderT(id,d){
+const s=document.getElementById('sec-'+id);
+let h=`<h2 class="section-title">${d.icon} ${d.title}</h2><p class="section-desc">${d.desc}</p>`;
+h+=`<div class="legend"><div class="legend-item"><span style="color:var(--star)">⭐</span> Лучший</div><div class="legend-item"><span style="color:var(--green)">✅</span> Есть</div><div class="legend-item"><span style="color:var(--orange)">🔶</span> Частично</div><div class="legend-item"><span style="color:var(--red)">❌</span> Нет</div></div>`;
+h+='<div class="table-wrap"><table><thead><tr>';
+d.h.forEach(x=>h+=`<th>${x}</th>`);
+h+='</tr></thead><tbody>';
+d.r.forEach(row=>{h+='<tr>';row.forEach((c,i)=>{h+=i===0?`<td>${c}</td>`:`<td class="${cc(c)}">${c}</td>`;});h+='</tr>';});
+h+='</tbody></table></div>';s.innerHTML=h;
+}
+
+function renderBrands(){
+const s=document.getElementById('sec-brands');
+let h='<h2 class="section-title">Бренды и модели</h2><p class="section-desc">Китайские автогруппы, суббренды, модели и операционные системы</p><div class="cards-grid">';
+brands.forEach((b,i)=>{
+h+=`<div class="card" onclick="showB(${i})"><div class="card-header"><div class="card-logo">${b.logo}</div><div><div class="card-title">${b.name}</div><div class="card-subtitle">${b.os}</div></div></div><div class="card-stats"><div class="stat"><b>${b.chip}</b></div><div class="stat">Продажи: <b>${b.sales}</b></div></div><div class="card-features">${b.features.slice(0,5).map(f=>`<span class="tag">${f}</span>`).join('')}</div></div>`;
+});
+h+='</div>';s.innerHTML=h;
+}
+
+function renderOS(){
+const s=document.getElementById('sec-os-summary');
+let h='<h2 class="section-title">Сводная таблица ОС</h2><p class="section-desc">Все автомобильные ОС с разработчиками, платформами и пользователями</p><div class="table-wrap"><table class="summary-table"><thead><tr><th>ОС</th><th>Разработчик</th><th>Платформа</th><th>Бренды</th></tr></thead><tbody>';
+osSummary.forEach(r=>{h+=`<tr><td style="color:var(--accent2);font-weight:700">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`;});
+h+='</tbody></table></div>';s.innerHTML=h;
+}
+
+function renderU(){
+const s=document.getElementById('sec-unique');
+let h='<h2 class="section-title">Уникальные функции</h2><p class="section-desc">30+ уникальных инноваций по конкретным ОС</p><div class="table-wrap"><table class="unique-table"><thead><tr><th>ОС</th><th>Функция</th><th>Описание</th></tr></thead><tbody>';
+uniqueF.forEach(r=>{h+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`;});
+h+='</tbody></table></div>';s.innerHTML=h;
+}
+
+function renderP(){
+const s=document.getElementById('sec-partners');
+let h='<h2 class="section-title">Технологические партнёры</h2><p class="section-desc">Чипы, AI/LLM, карты, аудио, ADAS и другие партнёры для каждой ОС</p><div class="table-wrap"><table><thead><tr><th>ОС</th><th>Чип</th><th>AI/LLM</th><th>Карты</th><th>Аудио</th><th>ADAS</th><th>Другие</th></tr></thead><tbody>';
+techP.forEach(r=>{h+='<tr>';r.forEach((c,i)=>h+=`<td${i===0?' style="color:var(--accent2)"':''}>${c}</td>`);h+='</tr>';});
+h+='</tbody></table></div>';s.innerHTML=h;
+}
+
+function renderTr(){
+const s=document.getElementById('sec-trends');
+let h='<h2 class="section-title">Тренды и рейтинги (2025-2026)</h2><p class="section-desc">Ключевые рыночные тренды и статистика</p><div class="trend-cards">';
+trends.forEach(t=>{h+=`<div class="trend-card"><div class="num">${t.num}</div><h4>${t.title}</h4><p>${t.desc}</p></div>`;});
+h+='</div>';s.innerHTML=h;
+}
+
+function showB(i){
+const b=brands[i],m=document.getElementById('modalContent');
+m.innerHTML=`<div class="modal-handle"></div><button class="modal-close" onclick="closeModal()">×</button><h2>${b.name}</h2><p style="color:var(--text2);margin-bottom:14px">ОС: <b style="color:var(--accent2)">${b.os}</b> | Чип: ${b.chip} | Продажи: ${b.sales}</p><h3>Модели</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${b.models.map(m=>`<span class="tag">${m}</span>`).join('')}</div><h3>Ключевые функции</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${b.features.map(f=>`<span class="tag">${f}</span>`).join('')}</div>`;
+document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+
+function go(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+const sec=document.getElementById('sec-'+id);if(sec)sec.classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+window.scrollTo({top:0,behavior:'smooth'});
+if(window.innerWidth<769){const sb=document.getElementById('sidebar');if(sb.classList.contains('open'))toggleSidebar();}
+}
+
+function toggleSidebar(){
+document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function handleSearch(q){
+if(!q.trim()){go('overview');return;}
+const lq=q.toLowerCase();
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+let found=false;
+document.querySelectorAll('.section').forEach(sec=>{if(sec.textContent.toLowerCase().includes(lq)){sec.classList.add('active');found=true;}});
+if(!found)document.getElementById('sec-overview').classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+renderBrands();renderOS();
+Object.keys(M).forEach(k=>renderT(k,M[k]));
+renderU();renderP();renderTr();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
